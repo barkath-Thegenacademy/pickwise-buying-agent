@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A source-grounded product buying agent powered by Context.dev." />
+  <title>Pickwise — Product Buying Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">P</span> Pickwise</a>
+    <div id="apiStatus" class="status"><span></span> Checking API</div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">PRODUCT BUYING AGENT</div>
+      <h1>Less browsing.<br><em>Better buying.</em></h1>
+      <p>Tell the agent what matters. It researches candidates, expert testing, owner feedback, and current prices—then explains the best fit with sources.</p>
+      <form id="buyForm" class="search-panel">
+        <label for="product">What do you want to buy?</label>
+        <div class="search-row"><input id="product" name="product" maxlength="180" required placeholder="e.g. Noise-cancelling headphones" /><button id="submitButton" type="submit"><span>Find my pick</span><span>↗</span></button></div>
+        <div class="buying-fields">
+          <label>Budget <input name="budget" maxlength="80" placeholder="₹25,000 or $300" /></label>
+          <label>Shopping region <input name="region" maxlength="80" placeholder="India, US, UK…" /></label>
+          <label class="priority-field">What matters most? <input name="priorities" maxlength="500" placeholder="Comfort, battery life, microphone quality, no brand preference" /></label>
+          <label>Freshness <select name="freshness"><option value="last_month">Past month</option><option value="last_year" selected>Past year</option><option value="">Any time</option></select></label>
+        </div>
+      </form>
+      <div class="suggestions"><span>Try</span><button data-product="Robot vacuum">Robot vacuum</button><button data-product="Mirrorless camera">Mirrorless camera</button><button data-product="Ergonomic office chair">Office chair</button></div>
+    </section>
+
+    <section id="report" class="results-section" hidden>
+      <div class="results-header"><div><div class="eyebrow">BUYING BRIEF</div><h2 id="reportTitle">Your shortlist</h2></div><div id="resultMeta" class="result-meta"></div></div>
+      <div id="errorBox" class="error-box" role="alert" hidden></div>
+      <div id="loading" class="loading-state" hidden><div class="spinner"></div><strong id="loadingLabel">Planning research…</strong><span>This can take up to a minute.</span></div>
+      <div id="agentTrace" class="agent-trace"></div>
+      <div id="winner" class="winner"></div>
+      <div id="products" class="product-grid"></div>
+      <div id="advice" class="advice"></div>
+      <div id="evidenceSection" hidden><div class="results-header evidence-header"><div><div class="eyebrow">EVIDENCE LEDGER</div><h2>Sources checked</h2></div></div><div id="results" class="results"></div></div>
+    </section>
+  </main>
+  <footer><span>Powered by <a href="https://context.dev" target="_blank" rel="noreferrer">Context.dev</a></span><span>Search → Verify → Compare → Recommend · Always check the retailer before purchasing</span></footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
