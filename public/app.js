@@ -35,8 +35,8 @@ form.addEventListener("submit", async (event) => {
 
 function render(data) {
   const content = data.recommendation || {};
-  $("#resultMeta").textContent = `${data.stats.uniqueSources} sources checked · ${(data.stats.durationMs/1000).toFixed(1)}s${data.partial ? " · partial" : ""}`;
-  $("#agentTrace").innerHTML = data.trace.map((step, index) => `<div class="trace-step"><span>STEP ${index+1}</span><strong>${esc(step.label)}</strong><span class="${step.status === "completed" ? "done" : ""}">${step.status === "completed" ? `✓ ${step.sources} sources` : `× ${esc(step.error)}`}</span></div>`).join("");
+  $("#resultMeta").textContent = `${data.stats.searches} external searches · ${data.stats.blocked} blocked · ${data.stats.uniqueSources} unique sources · ${(data.stats.durationMs/1000).toFixed(1)}s${data.partial ? " · partial" : ""}`;
+  $("#agentTrace").innerHTML = data.trace.map((step, index) => `<div class="trace-step"><span>STEP ${index+1}</span><strong>${esc(step.label)}</strong><p>${esc(step.query || step.reason)}</p><span class="${step.status === "completed" ? "done" : ""}">${step.status === "completed" ? `✓ ${step.sources} sources` : `× ${esc(step.error)}`}</span></div>`).join("");
   $("#winner").innerHTML = content.recommendation ? `<span>AGENT'S PICK</span><h3>${esc(content.recommendation)}</h3>` : "";
   const products = Array.isArray(content.products) ? content.products : [];
   $("#products").innerHTML = products.map((product, index) => `<article class="product-card ${index===0 ? "top-pick" : ""}"><div class="product-head"><span>#${index+1}</span><div class="score">${esc(product.score || "—")}<small>/100</small></div></div><h3>${esc(product.name)}</h3><div class="price">${esc(product.estimated_price || "Check current price")}</div><p class="best-for">Best for: ${esc(product.best_for || "Balanced use")}</p><p>${esc(product.verdict)}</p><div class="pros-cons"><div><strong>Pros</strong><ul>${list(product.pros)}</ul></div><div><strong>Cons</strong><ul>${list(product.cons)}</ul></div></div></article>`).join("");

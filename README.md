@@ -1,5 +1,7 @@
 # Pickwise — LangGraph Product Buying Agent
 
+The default is `gemini-3.5-flash-lite`. Remove any older `GEMINI_MODEL` override to use the default. The server applies the shopper's freshness selection to every search. The trace counts external requests, including failures, separately from attempts blocked after eight requests.
+
 A model-directed product buying agent built with LangChain and LangGraph. A shopper provides a product, budget, region, and priorities. Gemini decides which searches to run, observes each result, adapts subsequent searches, resolves evidence gaps, and chooses when to return a validated recommendation. Context.dev Search is its only external research tool.
 
 ## Run it
