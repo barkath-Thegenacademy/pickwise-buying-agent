@@ -15,6 +15,7 @@ export async function runLangGraphBuyingAgent(input) {
 - Today's UTC date is ${new Date().toISOString().slice(0,10)}. Leave calendar years out of queries unless specified by the shopper. The server applies the requested freshness.
 - Plan internally and use live search, never only prior knowledge.
 - Research candidates, expert testing, owner reliability, and current prices in the shopper's region.
+- Keep every search within the shopper's budget. Send product and review terms only. The search tool adds the shopper's exact budget to each query.
 - Adapt later queries to earlier results and resolve conflicts with another search.
 - Use 3 to 8 tool calls and stop when evidence is sufficient.
 - Every recommendation must cite exact URLs returned by the tool.
@@ -48,6 +49,7 @@ export function researchSession(input, send = fetch) {
     query = query.replace(/\b(?:19|20)\d{2}\b/g, year =>
       years.has(year) || year === String(new Date().getUTCFullYear()) || input.budget?.includes(year) ? year : ""
     ).replace(/\s+/g," ").trim() || input.product;
+    query = constrainSearchBudget(query, input);
     const body = {query,numResults};
     if (freshness !== "any") body.freshness = freshness;
     const start = Date.now();
@@ -78,4 +80,18 @@ export function researchSession(input, send = fetch) {
   },{name:"context_web_search",description:"Search products, reviews and regional prices. The shopper's time filter is applied automatically.",
     schema:z.object({query:z.string().trim().min(1).max(500),numResults:z.number().int().min(1).max(10).default(6)})});
   return {searchWeb, trace, evidence, counts, freshness};
+}
+
+export function constrainSearchBudget(query, input) {
+  const budget = String(input.budget || "").trim();
+  if (!budget) return query;
+  // Build the price clause from shopper input. Keep model identifiers like WH-CH720N.
+  const suffix = " — budget limit: " + budget;
+  const topic = query
+    .replace(/(?:\b(?:under|below|over|above|within|up to|less than|more than|at most|at least|between|around|budget(?: of)?|priced at)\s*)?(?:[₹$€£]|\b(?:inr|rs\.?|usd|eur|gbp)\b)?\s*(?<![\w-])\d[\d,.]*(?:\s*[kK]\b)?(?![\w-])(?:\s*(?:inr|rupees|rs\.?|usd|dollars|eur|gbp)\b)?/gi, " ")
+    .replace(/\s+/g, " ").trim();
+  // Unparsed money wording could introduce a second limit. Use a shopper-only query.
+  const ambiguous = /[₹$€£]|\b(?:under|over|above|below|between|at least|at most|up to|thousand|lakh|crore|unlimited|budget|inr|rupees?|dollars?)\b/i.test(topic);
+  const terms = ambiguous || !topic ? [input.product,input.region,input.priorities].filter(Boolean).join(" ") : topic;
+  return terms.slice(0,500-suffix.length).trimEnd() + suffix;
 }
